@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LinkedIn Post Counter</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;800&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 260px;
+      font-family: 'DM Sans', -apple-system, sans-serif;
+      background: #f0f4fa;
+      color: #1a1a2e;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0a66c2 0%, #0e82de 100%);
+      padding: 18px 20px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 80px; height: 80px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .logo {
+      font-size: 18px;
+    }
+
+    .app-name {
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .tagline {
+      color: rgba(255,255,255,0.75);
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .body {
+      padding: 16px 20px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(10,102,194,0.08);
+      border: 1px solid rgba(10,102,194,0.1);
+      margin-bottom: 12px;
+    }
+
+    .stat-number {
+      font-size: 48px;
+      font-weight: 800;
+      color: #0a66c2;
+      line-height: 1;
+      letter-spacing: -2px;
+      display: block;
+      transition: all 0.3s;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #888;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: #aaa;
+      margin-top: 6px;
+      background: #f5f8fd;
+      border-radius: 6px;
+      padding: 4px 8px;
+      display: inline-block;
+    }
+
+    .info-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .info-chip {
+      flex: 1;
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+      border: 1px solid #e8eef7;
+    }
+
+    .chip-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0a66c2;
+      display: block;
+    }
+
+    .chip-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #aaa;
+      font-weight: 600;
+    }
+
+    .status {
+      font-size: 11px;
+      color: #888;
+      text-align: center;
+      margin-bottom: 14px;
+      min-height: 16px;
+    }
+
+    .status.error { color: #e05252; }
+    .status.success { color: #2e7d32; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0a66c2, #0e82de);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(10,102,194,0.3);
+      margin-bottom: 8px;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(10,102,194,0.4); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: #fff;
+      color: #0a66c2;
+      border: 1.5px solid #0a66c2;
+    }
+    .btn-secondary:hover { background: #f0f7ff; }
+
+    .footer {
+      padding: 10px 20px 14px;
+      text-align: center;
+      font-size: 10px;
+      color: #bbb;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(10,102,194,0.2);
+      border-top-color: #0a66c2;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .not-on-page {
+      display: none;
+      text-align: center;
+      padding: 20px 16px;
+    }
+
+    .not-on-page.show { display: block; }
+
+    .not-on-page-icon { font-size: 32px; margin-bottom: 8px; }
+    .not-on-page-text { font-size: 12px; color: #666; line-height: 1.5; }
+
+    .main-content { display: block; }
+    .main-content.hide { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <span class="logo">📊</span>
+      <span class="app-name">Post Counter</span>
+    </div>
+    <div class="tagline">for LinkedIn</div>
+  </div>
+
+  <div class="body">
+
+    <div class="main-content" id="main">
+      <div class="stat-card">
+        <span class="stat-number" id="postCount">–</span>
+        <span class="stat-label">Posts Loaded</span>
+        <div class="stat-sub" id="scrollHint">Scroll activity page to load all</div>
+      </div>
+
+      <div class="info-row" id="infoRow" style="display:none">
+        <div class="info-chip">
+          <span class="chip-val" id="followers">–</span>
+          <span class="chip-label">Followers</span>
+        </div>
+      </div>
+
+      <div class="status" id="status"><span class="loading"></span> Scanning page…</div>
+
+      <button class="btn btn-primary" id="refreshBtn">🔄 Refresh Count</button>
+      <a class="btn btn-secondary" id="goToActivity" href="#" target="_blank">
+        Go to Activity Page →
+      </a>
+    </div>
+
+    <div class="not-on-page" id="notOnPage">
+      <div class="not-on-page-icon">🔍</div>
+      <div class="not-on-page-text">
+        Open your LinkedIn <strong>Activity → Posts</strong> page to count your posts!
+      </div>
+      <br>
+      <a class="btn btn-primary" href="https://www.linkedin.com/in/me/recent-activity/shares/" target="_blank">
+        Open Activity Page
+      </a>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    Made with 💙 · LinkedIn Post Counter v1.0
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
